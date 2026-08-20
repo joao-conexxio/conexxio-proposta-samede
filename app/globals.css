@@ -1,0 +1,607 @@
+/* ==========================================================================
+   1. DESIGN TOKENS
+   Paleta derivada da identidade real da SAMEDE (extraída do DOM ao vivo):
+   branco de fundo · azul profundo de marca · teal de destaque · uma placa
+   teal-navy escura reservada ao quadro de diretório do hero e ao rodapé,
+   como um objeto físico de recepção de clínica, não como tema do site.
+   ========================================================================== */
+:root{
+  /* --- superfícies --- */
+  --paper:#FFFFFF;
+  --fog:#F4F9FB;
+  --mist:#D2F3F0;
+  --board:#0E2A30;
+  --board-raise:#123A44;
+
+  /* --- marca --- */
+  --harbor:#1659B5;
+  --harbor-deep:#124A96;
+  --tide:#39BAB4;
+  --tide-deep:#2B948F;
+
+  /* --- neutros --- */
+  --ink:#0B1723;
+  --slate:#555F69;
+  --line:#E1E8EA;
+  --line-strong:#C6D3D6;
+
+  /* --- whatsapp: cor da marca do app, reconhecível antes do clique --- */
+  --wa-green:#25D366;
+  --wa-ink:#04361A;
+
+  /* --- semânticos --- */
+  --bg:var(--paper);
+  --fg:var(--ink);
+  --fg-muted:var(--slate);
+  --fg-dim:#7C8790;
+
+  /* --- tipografia ---
+     Auto-hospedadas via next/font/google, como variáveis (--f-display etc). */
+  --font-display:var(--f-display),'Plus Jakarta Sans',system-ui,sans-serif;
+  --font-body:var(--f-body),'Inter',system-ui,-apple-system,sans-serif;
+  --font-mono:var(--f-mono),ui-monospace,'SFMono-Regular',monospace;
+
+  --t-hero:clamp(2.05rem,1.2rem + 3.6vw,3.75rem);
+  --t-h2:clamp(1.65rem,1.05rem + 2.9vw,2.75rem);
+  --t-h3:clamp(1.1rem,1rem + .5vw,1.3rem);
+  --t-lead:clamp(1rem,.94rem + .38vw,1.25rem);
+  --t-body:1.0625rem;
+  --t-sm:.9375rem;
+  --t-label:.75rem;
+
+  /* --- espaçamento --- */
+  --sp-1:.5rem;  --sp-2:1rem;   --sp-3:1.5rem;
+  --sp-4:2rem;   --sp-5:3rem;   --sp-6:4rem;
+  --sp-section:clamp(3.25rem,2rem + 6vw,7rem);
+  --wrap:1200px;
+  --wrap-narrow:760px;
+  --gutter:clamp(1.25rem,4vw,2.5rem);
+
+  /* --- forma e profundidade ---
+     16 a 20px em cards, pill em botões, conforme a marca real da SAMEDE. */
+  --r-sm:10px; --r-md:18px; --r-lg:24px; --r-pill:999px;
+  --shadow-card:0 1px 2px rgba(11,23,35,.05),0 14px 30px -18px rgba(11,23,35,.18);
+  --shadow-lift:0 24px 48px -20px rgba(11,23,35,.24),0 0 0 1px rgba(11,23,35,.04);
+  --glow-brand:0 10px 28px -8px rgba(22,89,181,.38);
+
+  /* --- movimento --- */
+  --ease:cubic-bezier(.16,1,.3,1);
+  --dur:.38s;
+  --persp:1400px;
+  --z-far:-160px;
+  --rot-far:7deg;
+  --dur-reveal:.7s;
+}
+
+/* ==========================================================================
+   2. RESET / BASE
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:88px;overflow-x:clip}
+body{
+  font-family:var(--font-body);
+  font-size:var(--t-body);
+  line-height:1.65;
+  color:var(--fg);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;line-height:1.08;letter-spacing:-.022em}
+:where(a,button,summary,input,textarea):focus-visible{
+  outline:2px solid var(--harbor);
+  outline-offset:3px;
+  border-radius:4px;
+}
+::selection{background:var(--tide);color:#fff}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+}
+.lead strong,.card p strong,.diff p strong,.step p strong,.final__lead strong{
+  color:var(--fg);font-weight:600;
+}
+
+/* ==========================================================================
+   3. ATMOSFERA — dois brilhos claros e fixos, sem grão. Fundo é branco;
+   o brilho só evita que a página leia como um retângulo liso.
+   ========================================================================== */
+.atmos{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.atmos::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(52rem 34rem at 84% -6%,rgba(57,186,180,.14),transparent 60%),
+    radial-gradient(46rem 32rem at -6% 22%,rgba(22,89,181,.08),transparent 62%);
+}
+
+/* ==========================================================================
+   4. LAYOUT
+   ========================================================================== */
+.wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+.wrap--narrow{max-width:var(--wrap-narrow)}
+.section{position:relative;z-index:1;padding-block:var(--sp-section)}
+.section--tint{background:var(--fog)}
+.section__head{max-width:62ch;margin-bottom:var(--sp-5)}
+.section__head--center{margin-inline:auto;text-align:center}
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-family:var(--font-mono);font-size:var(--t-label);
+  letter-spacing:.14em;text-transform:uppercase;color:var(--tide-deep);
+  margin-bottom:var(--sp-2);
+}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.7}
+
+h2.h2{font-size:var(--t-h2);margin-bottom:var(--sp-2);color:var(--ink)}
+.lead{font-size:var(--t-lead);color:var(--fg-muted);line-height:1.55;text-wrap:pretty}
+.muted{color:var(--fg-dim)}
+
+/* ==========================================================================
+   5. BOTÕES
+   ========================================================================== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
+  min-height:52px;padding:.85rem 1.6rem;
+  border-radius:var(--r-pill);
+  font-family:var(--font-body);font-weight:600;font-size:1rem;
+  letter-spacing:-.005em;cursor:pointer;border:1px solid transparent;
+  transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease),
+             background-color var(--dur) var(--ease),border-color var(--dur) var(--ease);
+  will-change:transform;
+}
+.btn svg{flex:none}
+.btn--primary{background:var(--harbor);color:#fff;box-shadow:var(--glow-brand)}
+.btn--primary:hover{background:var(--harbor-deep);transform:translateY(-2px);box-shadow:0 14px 34px -8px rgba(18,74,150,.45)}
+.btn--ghost{border-color:var(--line-strong);color:var(--ink);background:var(--paper)}
+.btn--ghost:hover{border-color:var(--harbor);color:var(--harbor);transform:translateY(-2px)}
+/* Verde do próprio WhatsApp: sinalização do destino, não decoração de marca.
+   Texto escuro sobre o verde dá 6.84:1, acima do 4.5 mínimo AA. */
+.btn--wa{background:var(--wa-green);color:var(--wa-ink);box-shadow:0 10px 28px -8px rgba(37,211,102,.5)}
+.btn--wa:hover{background:#1FBF5B;transform:translateY(-2px);box-shadow:0 16px 36px -6px rgba(37,211,102,.6)}
+.btn--lg{min-height:58px;padding:1.05rem 2.1rem;font-size:1.0625rem}
+.btn--block{width:100%}
+
+/* ==========================================================================
+   6. HEADER
+   ========================================================================== */
+.hdr{
+  position:fixed;inset-inline:0;top:0;z-index:60;
+  transition:background-color .3s var(--ease),border-color .3s var(--ease),backdrop-filter .3s;
+  border-bottom:1px solid transparent;
+}
+.hdr.is-stuck{
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(14px) saturate(150%);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  border-bottom-color:var(--line);
+}
+.hdr__in{display:flex;align-items:center;gap:var(--sp-3);min-height:76px}
+.brand{display:flex;align-items:center;margin-right:auto;padding-block:.3rem}
+.brand__mark{width:auto}
+.nav{display:flex;align-items:center;gap:var(--sp-3);margin-left:auto}
+.nav a{
+  font-size:var(--t-sm);font-weight:500;color:var(--fg-muted);
+  padding:.4rem 0;position:relative;transition:color .25s var(--ease);
+}
+.nav a::after{
+  content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;
+  background:var(--harbor);transform:scaleX(0);transform-origin:left;
+  transition:transform .3s var(--ease);
+}
+.nav a:hover{color:var(--ink)}
+.nav a:hover::after{transform:scaleX(1)}
+.hdr__cta{min-height:44px;padding:.65rem 1.25rem;font-size:.9375rem}
+.hdr__toggle{display:none}
+
+/* ==========================================================================
+   7. HERO + QUADRO DE DIRETÓRIO (assinatura)
+   ========================================================================== */
+.hero{position:relative;z-index:1;padding-block:clamp(7rem,5.8rem + 8vw,10rem) var(--sp-section)}
+.hero__grid{display:grid;gap:clamp(2.5rem,5vw,4rem);align-items:center}
+.hero h1{font-size:var(--t-hero);letter-spacing:-.035em;text-wrap:balance;margin-bottom:var(--sp-3);color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--harbor)}
+.hero__lead{max-width:52ch;margin-bottom:var(--sp-4)}
+.hero__cta{display:flex;flex-wrap:wrap;gap:var(--sp-2);margin-bottom:var(--sp-4)}
+.hero__sig{
+  display:flex;flex-wrap:wrap;gap:var(--sp-3);
+  font-size:var(--t-sm);color:var(--fg-muted);
+  padding-top:var(--sp-3);border-top:1px solid var(--line);
+}
+.hero__sig span{display:flex;align-items:center;gap:.5rem}
+.hero__sig svg{flex:none;color:var(--tide-deep)}
+
+.hero .wrap{position:relative;z-index:2}
+
+/* --- Quadro de diretório --------------------------------------------------
+   Uma placa escura, como o painel de especialidades da recepção. Cada linha
+   acende sozinha em CSS puro: sem JS, sem WebGL, sem custo de bateria. */
+.board{
+  position:relative;border-radius:var(--r-lg);overflow:hidden;
+  background:linear-gradient(168deg,var(--board),#081D22);
+  box-shadow:var(--shadow-lift);
+  border:1px solid rgba(255,255,255,.06);
+}
+.board__head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);
+  padding:1.1rem 1.35rem;border-bottom:1px solid rgba(255,255,255,.08);
+}
+.board__title{
+  font-family:var(--font-mono);font-size:var(--t-label);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--tide);
+}
+.board__sub{font-size:.72rem;color:rgba(255,255,255,.45)}
+.board__rows{list-style:none;margin:0;padding:.5rem}
+.board__row{
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.9rem;
+  padding:.62rem .85rem;border-radius:var(--r-sm);
+  color:rgba(255,255,255,.62);
+}
+.board__code{
+  font-family:var(--font-mono);font-size:.72rem;color:rgba(255,255,255,.35);
+  transition:color .5s var(--ease);
+}
+.board__name{font-size:.9375rem;font-weight:500;transition:color .5s var(--ease)}
+
+@keyframes boardGlow{
+  0%,8%{background:transparent}
+  2%{background:rgba(57,186,180,.22)}
+  10%,100%{background:transparent}
+}
+.board__row{
+  animation:boardGlow 9.6s var(--ease) infinite;
+  animation-delay:calc(var(--i,0) * -0.8s);
+}
+
+/* ==========================================================================
+   8. FAIXA DE NÚMEROS
+   ========================================================================== */
+.trust{position:relative;z-index:1;padding-block:var(--sp-4);
+  border-block:1px solid var(--line);background:var(--fog)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--sp-3);text-align:center}
+.stats > :last-child{grid-column:1/-1}
+.stat__n{font-family:var(--font-display);font-weight:700;
+  font-size:clamp(1.75rem,1.3rem + 1.7vw,2.4rem);color:var(--ink);letter-spacing:-.03em;line-height:1}
+.stat__l{font-size:.82rem;color:var(--fg-dim);margin-top:.4rem;line-height:1.35}
+
+/* ==========================================================================
+   9. DIFERENCIAIS
+   ========================================================================== */
+.diffs{display:grid;gap:var(--sp-2)}
+.diff{padding:clamp(1.4rem,1.1rem + 1vw,1.9rem);border-radius:var(--r-md);
+  border:1px solid var(--line);background:var(--paper);
+  transition:border-color .3s var(--ease),box-shadow .3s var(--ease),transform .3s var(--ease)}
+.diff:hover{border-color:var(--line-strong);box-shadow:var(--shadow-card);transform:translateY(-3px)}
+.diff__ico{
+  width:44px;height:44px;border-radius:12px;margin-bottom:var(--sp-3);
+  display:grid;place-items:center;
+  background:var(--mist);color:var(--tide-deep);
+}
+.diff__ico svg{width:21px;height:21px}
+.diff h3{font-size:1.05rem;margin-bottom:.5rem;color:var(--ink)}
+.diff p{font-size:var(--t-sm);color:var(--fg-muted);line-height:1.6}
+
+/* ==========================================================================
+   10. CARDS (especialidades, odontologia)
+   ========================================================================== */
+.cards{display:grid;gap:var(--sp-2)}
+.card{
+  position:relative;display:flex;flex-direction:column;
+  padding:clamp(1.4rem,1.1rem + 1vw,1.85rem);
+  border-radius:var(--r-md);border:1px solid var(--line);
+  background:var(--paper);
+  box-shadow:var(--shadow-card);
+  transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease),
+             border-color var(--dur) var(--ease);
+  will-change:transform;
+}
+.card:hover{transform:translateY(-5px);border-color:var(--tide);box-shadow:var(--shadow-lift)}
+.card__ico{
+  width:42px;height:42px;border-radius:12px;margin-bottom:var(--sp-3);
+  display:grid;place-items:center;flex:none;
+  background:var(--mist);border:1px solid rgba(57,186,180,.35);color:var(--tide-deep);
+}
+.card__ico svg{width:20px;height:20px}
+.card h3{font-size:var(--t-h3);margin-bottom:.45rem;color:var(--ink)}
+.card p{font-size:var(--t-sm);color:var(--fg-muted);line-height:1.6}
+
+/* ==========================================================================
+   11. TILES (exames, procedimentos) — grade compacta, densidade maior
+   ========================================================================== */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem}
+.tile{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.9rem 1.05rem;border-radius:var(--r-sm);
+  border:1px solid var(--line);background:var(--paper);
+  font-size:.9375rem;font-weight:500;color:var(--ink);
+  transition:border-color .3s var(--ease),background-color .3s var(--ease);
+}
+.tile:hover{border-color:var(--tide);background:var(--mist)}
+.tile__ico{
+  width:32px;height:32px;border-radius:9px;flex:none;
+  display:grid;place-items:center;background:var(--fog);color:var(--harbor);
+}
+.tile__ico svg{width:16px;height:16px}
+
+/* ==========================================================================
+   12. CONVÊNIOS — badges, não logos de terceiros
+   ========================================================================== */
+.badges{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}
+.badge{
+  padding:.55rem 1.1rem;border-radius:var(--r-pill);
+  border:1px solid var(--line-strong);font-size:.875rem;font-weight:500;
+  color:var(--fg-muted);background:var(--paper);
+}
+.convenios__note{margin-top:var(--sp-3);font-size:.875rem;color:var(--fg-dim)}
+
+/* ==========================================================================
+   13. DEPOIMENTOS
+   ========================================================================== */
+.quotes{display:grid;gap:var(--sp-2)}
+.quote{display:flex;flex-direction:column;padding:clamp(1.5rem,1.1rem + 1.2vw,2rem);
+  border-radius:var(--r-md);border:1px solid var(--line);
+  background:var(--paper);box-shadow:var(--shadow-card)}
+.quote__mark{font-family:var(--font-display);font-size:2.6rem;line-height:.6;
+  color:var(--tide);opacity:.6;margin-bottom:.65rem}
+.quote blockquote{font-size:1.0125rem;color:var(--ink);line-height:1.6;margin-bottom:var(--sp-3)}
+.quote__who{margin-top:auto;display:flex;align-items:center;gap:.8rem;
+  padding-top:var(--sp-2);border-top:1px solid var(--line)}
+.quote__av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;font-size:.85rem;color:var(--harbor);
+  background:var(--mist);border:1px solid var(--line-strong)}
+.quote__who b{display:block;font-size:.9rem;font-weight:600;color:var(--ink)}
+.quote__who small{display:block;font-size:.78rem;color:var(--fg-dim)}
+
+/* ==========================================================================
+   14. LOCALIZAÇÃO
+   ========================================================================== */
+.loc{display:grid;gap:var(--sp-3)}
+.loc__card{
+  padding:clamp(1.5rem,1.1rem + 1.2vw,2rem);border-radius:var(--r-lg);
+  border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow-card);
+  display:flex;flex-direction:column;gap:var(--sp-3);
+}
+.loc__list{display:grid;gap:var(--sp-3)}
+.loc__list dt{
+  display:flex;align-items:center;gap:.5rem;
+  font-family:var(--font-mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--fg-dim);margin-bottom:.3rem;
+}
+.loc__list dt svg{color:var(--tide-deep)}
+.loc__list dd{margin:0;font-size:1.0625rem;color:var(--ink);font-weight:500}
+.loc__map{
+  border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);
+  min-height:280px;box-shadow:var(--shadow-card);
+}
+.loc__map iframe{width:100%;height:100%;min-height:280px;border:0;display:block}
+
+/* ==========================================================================
+   15. COMO AGENDAR — sequência real, por isso numerada
+   ========================================================================== */
+.steps{position:relative;display:grid;gap:var(--sp-4)}
+.steps::before{
+  content:"";position:absolute;z-index:0;
+  left:19px;top:12px;bottom:12px;width:1px;
+  background:linear-gradient(180deg,transparent,var(--tide) 12%,var(--tide) 88%,transparent);
+  opacity:.6;
+}
+.step{position:relative;z-index:1;display:grid;grid-template-columns:auto 1fr;
+  gap:var(--sp-3);align-items:start;align-content:start}
+.step__n{
+  width:40px;height:40px;border-radius:50%;flex:none;
+  display:grid;place-items:center;
+  font-family:var(--font-mono);font-size:.8rem;font-weight:500;
+  color:var(--harbor);background:var(--paper);
+  border:1px solid var(--tide);
+  box-shadow:0 0 0 5px var(--paper);
+}
+.step h3{font-size:var(--t-h3);margin-bottom:.4rem;color:var(--ink)}
+.step p{font-size:var(--t-sm);color:var(--fg-muted);line-height:1.6}
+
+/* ==========================================================================
+   16. CTA FINAL
+   ========================================================================== */
+.final{position:relative;z-index:1;padding-block:var(--sp-section)}
+.final__box{
+  position:relative;overflow:hidden;text-align:center;
+  padding:clamp(2.5rem,1.8rem + 3.5vw,4.5rem) var(--gutter);
+  border-radius:clamp(var(--r-md),2vw,28px);
+  background:
+    radial-gradient(70% 130% at 50% 0%,rgba(255,255,255,.14),transparent 70%),
+    linear-gradient(165deg,var(--harbor),#0E3E82);
+  box-shadow:var(--shadow-lift);
+}
+.final__box .eyebrow{color:rgba(255,255,255,.75)}
+.final__box .eyebrow::before{background:rgba(255,255,255,.6)}
+.final h2{font-size:var(--t-h2);margin-bottom:var(--sp-2);text-wrap:balance;color:#fff}
+.final__lead{max-width:50ch;margin:0 auto var(--sp-4);color:rgba(255,255,255,.82)}
+.final__lead strong{color:#fff}
+.final__cta{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}
+.final .btn--ghost{border-color:rgba(255,255,255,.5);color:#fff;background:rgba(255,255,255,.06)}
+.final .btn--ghost:hover{border-color:#fff;background:rgba(255,255,255,.14);color:#fff}
+.final__fine{font-size:.82rem;color:rgba(255,255,255,.68)}
+
+/* ==========================================================================
+   17. RODAPÉ
+   ========================================================================== */
+.ft{position:relative;z-index:1;border-top:1px solid var(--line);
+  background:var(--board);color:rgba(255,255,255,.72);padding-block:var(--sp-5) var(--sp-4)}
+.ft__grid{display:grid;gap:var(--sp-4);margin-bottom:var(--sp-4)}
+.ft__badge{
+  display:inline-flex;padding:.6rem .85rem;border-radius:var(--r-sm);
+  background:var(--paper);
+}
+.ft__tag{font-size:var(--t-sm);color:rgba(255,255,255,.5);max-width:34ch;margin-top:var(--sp-2)}
+.ft h3{font-family:var(--font-mono);font-weight:500;font-size:var(--t-label);
+  letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:var(--sp-2)}
+.ft ul{list-style:none;padding:0;display:grid;gap:.55rem}
+.ft li,.ft address p{font-size:var(--t-sm);color:rgba(255,255,255,.68);font-style:normal;line-height:1.6;
+  display:flex;align-items:center;gap:.5rem}
+.ft address{display:grid;gap:.55rem}
+.ft address svg{color:var(--tide);flex:none}
+.ft a:hover{color:var(--tide)}
+.ft__soc{display:flex;gap:.6rem;margin-top:var(--sp-3)}
+.ft__soc a{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.65);
+  transition:color .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease)}
+.ft__soc a:hover{color:#fff;border-color:var(--tide);transform:translateY(-2px)}
+.ft__soc svg{width:16px;height:16px}
+.ft__bot{padding-top:var(--sp-3);border-top:1px solid rgba(255,255,255,.1);
+  display:flex;flex-wrap:wrap;gap:var(--sp-2);justify-content:space-between;
+  font-size:.8rem;color:rgba(255,255,255,.42)}
+.ft__mark a{color:rgba(255,255,255,.6);border-bottom:1px solid rgba(255,255,255,.25)}
+.ft__mark a:hover{color:var(--tide);border-color:var(--tide)}
+
+/* ==========================================================================
+   18. WHATSAPP FLUTUANTE
+   ========================================================================== */
+.wa{
+  position:fixed;right:clamp(1rem,3vw,1.75rem);
+  bottom:calc(clamp(1rem,3vw,1.75rem) + env(safe-area-inset-bottom));
+  z-index:70;display:flex;align-items:center;gap:.65rem;
+  height:58px;padding:0 1.35rem 0 1.1rem;border-radius:var(--r-pill);
+  background:var(--wa-green);color:var(--wa-ink);font-weight:700;font-size:.95rem;
+  box-shadow:0 14px 34px -10px rgba(37,211,102,.55);
+  transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease);
+}
+.wa:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 20px 44px -10px rgba(37,211,102,.7)}
+.wa svg{width:26px;height:26px;flex:none}
+.wa__txt{display:none}
+
+/* ==========================================================================
+   19. REVEAL — "vindo da profundidade"
+   Só transform + opacity: tudo no compositor. Atrás de .js, então sem
+   JavaScript a página já nasce visível.
+   ========================================================================== */
+.js [data-reveal]{
+  opacity:0;
+  transform:perspective(var(--persp)) translate3d(0,22px,var(--z-far)) rotateX(var(--rot-far));
+  transition:opacity var(--dur-reveal) var(--ease),transform var(--dur-reveal) var(--ease);
+  transition-delay:var(--d,0ms);
+  transform-origin:50% 100%;
+  backface-visibility:hidden;
+}
+.js [data-reveal].is-in{opacity:1;transform:none}
+.js [data-reveal="deck"]{
+  transform:perspective(var(--persp)) translate3d(0,30px,-200px) rotateX(13deg);
+  transform-origin:50% 0;
+}
+
+.js .load{opacity:0;transform:translate3d(0,18px,0);
+  animation:load .62s var(--ease) forwards;animation-delay:var(--d,0ms)}
+@keyframes load{to{opacity:1;transform:none}}
+.js .load--deep{transform:perspective(var(--persp)) translate3d(0,34px,-220px) rotateY(-14deg) rotateX(8deg);
+  animation-name:loadDeep;animation-duration:.95s}
+@keyframes loadDeep{to{opacity:1;transform:none}}
+
+.js .w{display:inline-block;transform-origin:50% 100%;backface-visibility:hidden}
+.js .hero h1{perspective:800px}
+.js .hero h1 .w{opacity:0;transform:translateY(.55em) rotateX(-32deg);
+  animation:wordIn .64s var(--ease) forwards;animation-delay:var(--wd,0ms)}
+@keyframes wordIn{to{opacity:1;transform:none}}
+.js .final__box h2{perspective:800px}
+.js .final__box h2 .w{opacity:0;transform:translateY(.55em) rotateX(-32deg);
+  transition:opacity .6s var(--ease) var(--wd,0ms),transform .6s var(--ease) var(--wd,0ms)}
+.js .final__box.is-in h2 .w{opacity:1;transform:none}
+
+.js .steps::before{transform:scaleY(0);transform-origin:50% 0;
+  transition:transform 1.1s var(--ease) .2s}
+.js .steps.is-in::before{transform:scaleY(1)}
+
+/* --- barra de progresso de leitura ---------------------------------------- */
+.progress{
+  position:fixed;top:0;left:0;right:0;height:2px;z-index:80;
+  transform:scaleX(var(--p,0));transform-origin:0 50%;
+  background:linear-gradient(90deg,var(--harbor),var(--tide));
+}
+@supports (animation-timeline:scroll()){
+  .progress{animation:prog linear both;animation-timeline:scroll(root block)}
+  @keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+
+/* --- tilt 3D dos cards, só em ponteiro fino ------------------------------- */
+@media (hover:hover) and (pointer:fine){
+  .cards{perspective:1400px}
+  .card{
+    transform:rotateY(var(--px,0deg)) rotateX(var(--py,0deg)) translateZ(0);
+  }
+  .card:hover{
+    transform:rotateY(var(--px,0deg)) rotateX(var(--py,0deg)) translateZ(24px);
+    border-color:var(--tide);box-shadow:var(--shadow-lift);
+  }
+  .card__ico{transition:transform var(--dur) var(--ease)}
+  .card:hover .card__ico{transform:translateZ(20px) scale(1.05)}
+}
+
+/* ==========================================================================
+   20. RESPONSIVO — mobile-first: 360 · 640 · 768 · 1024 · 1440
+   ========================================================================== */
+@media (min-width:640px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .stats > :last-child{grid-column:auto}
+}
+@media (min-width:768px){
+  .diffs{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .tiles{grid-template-columns:repeat(3,1fr)}
+  .quotes{grid-template-columns:repeat(2,1fr)}
+  .loc{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+  .ft__grid{grid-template-columns:1.3fr 1fr 1fr 1.1fr}
+  .steps{grid-template-columns:repeat(3,1fr);gap:var(--sp-3)}
+  .steps::before{left:12px;right:12px;top:19px;bottom:auto;width:auto;height:1px;
+    background:linear-gradient(90deg,transparent,var(--tide) 12%,var(--tide) 88%,transparent)}
+  .js .steps::before{transform:scaleX(0);transform-origin:0 50%}
+  .js .steps.is-in::before{transform:scaleX(1)}
+  .step{grid-template-columns:1fr;gap:var(--sp-3)}
+}
+@media (min-width:1024px){
+  .hero__grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .tiles{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:767px){
+  .hdr__cta{display:none}
+  .hdr__toggle{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;
+    border:1px solid var(--line);color:var(--ink);cursor:pointer}
+  .hdr__toggle svg{width:20px;height:20px}
+  .nav{
+    position:absolute;inset-inline:var(--gutter);top:72px;
+    flex-direction:column;align-items:stretch;gap:0;
+    padding:.5rem;border-radius:var(--r-md);
+    background:rgba(255,255,255,.98);backdrop-filter:blur(16px);
+    border:1px solid var(--line);box-shadow:var(--shadow-lift);
+    opacity:0;visibility:hidden;transform:translateY(-10px);
+    transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s;
+  }
+  .nav.is-open{opacity:1;visibility:visible;transform:none}
+  .nav a{padding:.85rem 1rem;border-radius:8px;font-size:1rem;color:var(--ink)}
+  .nav a::after{display:none}
+  .nav a:hover{background:var(--mist)}
+  .section__head{margin-bottom:var(--sp-4)}
+  .hero{padding-block:clamp(6rem,5rem + 6vw,7.5rem) var(--sp-5)}
+}
+@media (max-width:560px){
+  .hero__cta{flex-direction:column;align-items:stretch}
+  .hero__cta .btn{width:100%}
+  .final__cta .btn{width:100%}
+  .tiles{grid-template-columns:1fr}
+}
+
+/* ==========================================================================
+   21. MOVIMENTO REDUZIDO — obrigatório
+   ========================================================================== */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;scroll-behavior:auto !important;
+  }
+  .js [data-reveal],.js [data-reveal="deck"],.js .load,.js .load--deep{
+    opacity:1;transform:none}
+  .js .w{opacity:1;transform:none;animation:none}
+  .board__row{animation:none;background:transparent}
+  .progress{display:none}
+}
