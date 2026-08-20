@@ -8,3 +8,4 @@ next-env.d.ts
 # variáveis locais
 .env.local
 .env*.local
+servedir/
