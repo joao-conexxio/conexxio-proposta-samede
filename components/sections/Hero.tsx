@@ -52,7 +52,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="hero__visual load--deep" style={{ '--d': '180ms' } as CSSProperties}>
+        <div className="hero__visual load" style={{ '--d': '180ms' } as CSSProperties}>
           <DirectoryBoard />
         </div>
       </div>
